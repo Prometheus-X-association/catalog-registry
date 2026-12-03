@@ -157,22 +157,18 @@ export const createUserDefinedReference = async (
 
     newRef.jsonld = JSON.stringify(jsonldData);
 
-    await Promise.all([
-      newRef.save(),
-      fs.promises
-        .mkdir(path.join(__dirname, `../../static/${type}`), {
-          recursive: true,
-        })
-        .then((x) =>
-          fs.promises.writeFile(
-            path.join(
-              __dirname,
-              `../../static/${type}/${jsonldData.title.toString()}.json`
-            ),
-            JSON.stringify(jsonldData, null, 2)
-          )
-        ),
-    ]);
+    await newRef.save();
+    await fs.promises.mkdir(path.join(__dirname, `../../static/${type}`), {
+      recursive: true,
+    });
+    await fs.promises.writeFile(
+      path.join(
+        __dirname,
+        `../../static/${type}/${jsonldData.title.toString()}.json`
+      ),
+      JSON.stringify(jsonldData, null, 2),
+      { flag: "wx" }
+    );
 
     return res.status(201).json(newRef);
   } catch (err) {
