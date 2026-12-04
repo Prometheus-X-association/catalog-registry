@@ -11,6 +11,7 @@ import {
   checkPayloadOnReferenceCreation,
   checkReferenceType,
 } from "../middleware/referenceTypeCheck";
+import { apiKeyCheck } from "../middleware/apiKeyCheck";
 
 const r: Router = Router();
 
@@ -18,6 +19,7 @@ r.get("/", getAllReferences);
 r.get("/:type", checkReferenceType, getReferencesByType);
 r.post(
   "/:type",
+  apiKeyCheck,
   checkReferenceType,
   checkPayloadOnReferenceCreation,
   createUserDefinedReference

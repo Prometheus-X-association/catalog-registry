@@ -22,9 +22,12 @@ export const checkReferenceType = async (
   }
 };
 
+const SAFE_TITLE = /^[\p{L}\p{N}][\p{L}\p{N} _-]{0,127}$/u;
+
 /**
  * Checks that the body contains the required information when
- * creating a specific type of reference model
+ * creating a specific type of reference model. The title is used as a
+ * file name, so it must be a plain name without path characters.
  */
 export const checkPayloadOnReferenceCreation = async (
   req: Request,
@@ -39,6 +42,15 @@ export const checkPayloadOnReferenceCreation = async (
     if (!body.title)
       throw new BadRequestError("Missing title", [
         { field: "title", message: "Title is mandatory" },
+      ]);
+
+    if (typeof body.title !== "string" || !SAFE_TITLE.test(body.title))
+      throw new BadRequestError("Invalid title", [
+        {
+          field: "title",
+          message:
+            "Title must start with a letter or digit and contain only letters, digits, spaces, '_' or '-'",
+        },
       ]);
 
     if (type === "roles") {
