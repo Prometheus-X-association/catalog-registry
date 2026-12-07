@@ -77,7 +77,8 @@ describe("API Tests", () => {
       const res = await request(app)
         .post("/v1/references/roles")
         .send(payload)
-        .set("Content-Type", "application/json");
+        .set("Content-Type", "application/json")
+        .set("x-api-key", process.env.API_KEY);
 
       expect(res.status).to.equal(201);
     });
@@ -94,9 +95,29 @@ describe("API Tests", () => {
       const res = await request(app)
         .post("/v1/references/business-model")
         .send(payload)
-        .set("Content-Type", "application/json");
+        .set("Content-Type", "application/json")
+        .set("x-api-key", process.env.API_KEY);
 
       expect(res.status).to.equal(201);
+    });
+
+    it("should reject a reference creation without api key", async () => {
+      const res = await request(app)
+        .post("/v1/references/business-model")
+        .send({ title: "No Key", definitions: [{ "@language": "en", "@value": "x" }] })
+        .set("Content-Type", "application/json");
+
+      expect(res.status).to.equal(400);
+    });
+
+    it("should reject a title containing path characters", async () => {
+      const res = await request(app)
+        .post("/v1/references/rules")
+        .send({ title: "../x", definitions: [{ "@language": "en", "@value": "x" }] })
+        .set("Content-Type", "application/json")
+        .set("x-api-key", process.env.API_KEY);
+
+      expect(res.status).to.equal(400);
     });
   });
 
